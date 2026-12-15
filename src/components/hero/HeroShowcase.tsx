@@ -114,11 +114,7 @@ export default function HeroShowcase() {
           }
         }}
       >
-        <HeroAtmosphere
-          hero={hero}
-          enabled={visible && !reduced}
-          theme={product.theme}
-        />
+        <HeroAtmosphere hero={hero} enabled={visible && !reduced} />
         <div className="showcase-shell">
           <div className="showcase-content">
             <m.h1

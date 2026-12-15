@@ -1,22 +1,19 @@
-import { lazy, Suspense, useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
-const BlobCursor = lazy(() => import("../reactbits/BlobCursor"));
+import { GyroscopeCursor } from "./GyroscopeCursor";
 
 export function HeroAtmosphere({
   hero,
   enabled,
-  theme,
 }: {
   hero: RefObject<HTMLElement | null>;
   enabled: boolean;
-  theme: "olive" | "rose";
 }) {
   const [finePointer, setFinePointer] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
-  const [pointerInside, setPointerInside] = useState(false);
   useEffect(() => {
     const media = matchMedia(
-      "(hover: hover) and (pointer: fine) and (min-width: 761px)",
+      "(hover: hover) and (pointer: fine) and (min-width: 761px) and (prefers-reduced-motion: no-preference)",
     );
     const update = () => setFinePointer(media.matches);
     const visibility = () => setPageVisible(!document.hidden);
@@ -29,18 +26,6 @@ export function HeroAtmosphere({
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
-  useEffect(() => {
-    const section = hero.current;
-    if (!section) return;
-    const enter = () => setPointerInside(true);
-    const leave = () => setPointerInside(false);
-    section.addEventListener("pointerenter", enter);
-    section.addEventListener("pointerleave", leave);
-    return () => {
-      section.removeEventListener("pointerenter", enter);
-      section.removeEventListener("pointerleave", leave);
-    };
-  }, [hero]);
 
   return (
     <>
@@ -48,28 +33,7 @@ export function HeroAtmosphere({
         <div className="showcase-beam" />
         <div className="showcase-dappled" />
       </div>
-      {enabled && finePointer && pageVisible && pointerInside && (
-        <div className="hero-blob-overlay" aria-hidden="true">
-          <Suspense fallback={null}>
-            <BlobCursor
-              material="ink"
-              color={theme === "rose" ? "#B96973" : "#626D57"}
-              size={38}
-              trail={6}
-              morph={0}
-              morphSpeed={0.2}
-              lag={0.4}
-              goo={0.8}
-              stretch={0.3}
-              wobble={0.25}
-              splash={false}
-              shadow={false}
-              hideCursor={false}
-              style={{ opacity: 0.48 }}
-            />
-          </Suspense>
-        </div>
-      )}
+      {enabled && finePointer && pageVisible && <GyroscopeCursor hero={hero} />}
     </>
   );
 }

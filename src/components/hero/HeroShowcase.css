@@ -494,9 +494,64 @@
   }
 }
 
-.hero-blob-overlay {
+/* Original directional cursor inspired by the public Gyroscope Cursor preview. */
+.food-showcase {
+  --cursor-fill: #dce2cf;
+  --cursor-outline: #748169;
+}
+.food-showcase[data-theme="rose"] {
+  --cursor-fill: #f2d6db;
+  --cursor-outline: #a7747d;
+}
+.gyroscope-cursor {
   position: absolute;
-  inset: 0;
-  z-index: 5;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  opacity: 0;
   pointer-events: none;
+}
+.gyroscope-cursor[data-visible="true"] {
+  opacity: 1;
+}
+.gyroscope-heading {
+  position: absolute;
+  display: block;
+  transform: rotate(var(--gyro-angle, -45deg)) scale(var(--gyro-scale, 1))
+    scaleY(var(--gyro-stretch, 1));
+  transform-origin: 0 0;
+}
+.gyroscope-heading svg {
+  position: absolute;
+  left: -12px;
+  top: -2px;
+  fill: var(--cursor-fill);
+  stroke: var(--cursor-outline);
+  filter: drop-shadow(0 1px 2px #25282220);
+  transition:
+    fill 0.55s ease,
+    stroke 0.55s ease;
+}
+.gyroscope-ripple {
+  position: absolute;
+  width: 23px;
+  height: 23px;
+  border: 1px solid var(--cursor-outline);
+  border-radius: 50%;
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .food-showcase[data-gyroscope="true"],
+  .food-showcase[data-gyroscope="true"] * {
+    cursor: none;
+  }
+  .food-showcase[data-gyroscope="true"]
+    :is(input, textarea, [contenteditable], [data-cursor="native"]) {
+    cursor: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .gyroscope-cursor {
+    display: none;
+  }
 }
