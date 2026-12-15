@@ -86,3 +86,62 @@ test("touch swipe, ingredient selection, and reduced motion work together", asyn
   ).toBeLessThanOrEqual(390);
   await context.close();
 });
+
+test("loading ingredients keeps the dish visible and allows an immediate slide change", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const response = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/hero/salmon-bowl/base.webp", async (route) => {
+    await response;
+    await route.continue();
+  });
+  try {
+    await page.goto("/");
+    const active = page.locator(".showcase-slide:not([inert])");
+    await active.locator(".showcase-hint").click();
+    await expect(active.locator(".showcase-stage")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await expect(active.locator(".showcase-assembled")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    await page.getByRole("button", { name: "Next dish" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Strawberry Matcha Latte" }),
+    ).toBeVisible();
+    await expect(active.locator(".showcase-stage")).toHaveAttribute(
+      "data-state",
+      "assembled",
+    );
+  } finally {
+    release();
+  }
+});
+
+test("a failed ingredient image can be retried and Escape closes the showcase", async ({
+  page,
+}) => {
+  await page.route("**/hero/salmon-bowl/rice.webp", (route) => route.abort(), {
+    times: 1,
+  });
+  await page.goto("/");
+  const active = page.locator(".showcase-slide:not([inert])");
+  const hint = active.locator(".showcase-hint");
+  const stage = active.locator(".showcase-stage");
+  await hint.click();
+  await expect(hint).toHaveText("Retry ingredients");
+  await expect(stage).toHaveAttribute("data-state", "assembled");
+  await hint.click();
+  await expect(stage).toHaveAttribute("data-state", "expanded");
+  await page.keyboard.press("Escape");
+  await expect(stage).toHaveAttribute("data-state", "assembled");
+  await hint.click();
+  await expect(stage).toHaveAttribute("data-state", "expanding");
+  await hint.click();
+  await expect(stage).toHaveAttribute("data-state", "assembled");
+});

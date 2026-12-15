@@ -20,10 +20,21 @@ export function ExplodedFood({
   reduced: boolean;
   onState: (state: FoodState) => void;
 }) {
-  const [loaded, setLoaded] = useState(false);
+  const [assets, setAssets] = useState<"idle" | "loading" | "ready" | "error">(
+    "idle",
+  );
+  const assetRequest = useRef<Promise<void> | null>(null);
+  const hint = useRef<HTMLButtonElement>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const loaded = assets === "ready";
   const [phase, setPhase] = useState<FoodState>("assembled");
-  const stage = useFoodAnimation(product, expanded, reduced, setPhase);
-  const floating = active && phase === "expanded";
+  const stage = useFoodAnimation(
+    product,
+    expanded && loaded,
+    reduced,
+    setPhase,
+  );
+  const floating = active && expanded && phase === "expanded";
   const parallax = useRef<
     { depth: number; x: gsap.QuickToFunc; y: gsap.QuickToFunc }[]
   >([]);
@@ -55,9 +66,37 @@ export function ExplodedFood({
       layer.y(y * layer.depth * 2);
     });
   }
+  function prepareAssets() {
+    if (loaded || assetRequest.current) return;
+    setAssets("loading");
+    const sources = [
+      product.base,
+      ...product.ingredients.map((item) => item.image),
+    ];
+    assetRequest.current = Promise.all(
+      sources.map(async (src) => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+      }),
+    )
+      .then(
+        () => setAssets("ready"),
+        () => setAssets("error"),
+      )
+      .finally(() => {
+        assetRequest.current = null;
+      });
+  }
+
+  useEffect(() => {
+    if (floating) return;
+    setSelected(null);
+  }, [floating]);
+
   function activate() {
-    if (!expanded) setLoaded(true);
-    toggle();
+    if (!expanded || assets === "error") prepareAssets();
+    if (!(expanded && assets === "error")) toggle();
   }
 
   return (
@@ -66,6 +105,10 @@ export function ExplodedFood({
         className="showcase-stage"
         data-state={phase}
         ref={stage}
+        aria-busy={expanded && assets === "loading"}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && expanded) hint.current?.focus();
+        }}
         onPointerLeave={() => moveLayers(0, 0)}
         onPointerMove={(event) => {
           if (!floating || reduced || event.pointerType !== "mouse") return;
@@ -82,9 +125,11 @@ export function ExplodedFood({
           className="showcase-vessel"
           style={{ width: `${product.width}%` }}
           aria-label={
-            expanded ? `Assemble ${product.name}` : `Explore ${product.name}`
+            expanded && loaded
+              ? `Assemble ${product.name}`
+              : `Explore ${product.name}`
           }
-          aria-expanded={expanded}
+          aria-expanded={expanded && loaded}
           onClick={activate}
           data-product={product.id}
         >
@@ -106,23 +151,40 @@ export function ExplodedFood({
             interactive={floating}
             reduced={reduced}
             load={loaded}
+            selected={selected === item.id}
+            onSelect={() =>
+              setSelected((current) => (current === item.id ? null : item.id))
+            }
           />
         ))}
       </div>
       <button
         type="button"
         className="showcase-hint"
-        onPointerEnter={() => setLoaded(true)}
-        onFocus={() => setLoaded(true)}
-        onClick={activate}
-        aria-expanded={expanded}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && expanded) activate();
+        ref={hint}
+        onPointerEnter={() => {
+          if (assets === "idle") prepareAssets();
         }}
+        onFocus={() => {
+          if (assets === "idle") prepareAssets();
+        }}
+        onClick={activate}
+        aria-expanded={expanded && loaded}
       >
-        {expanded ? <Minus size={15} /> : <MousePointer2 size={15} />}
-        {expanded ? "Assemble dish" : "Discover what's inside"}
+        {expanded && loaded ? <Minus size={15} /> : <MousePointer2 size={15} />}
+        {expanded && assets === "loading"
+          ? "Preparing ingredients…"
+          : expanded && assets === "error"
+            ? "Retry ingredients"
+            : expanded
+              ? "Assemble dish"
+              : "Discover what's inside"}
       </button>
+      <span className="showcase-sr" role="status">
+        {expanded && assets === "error"
+          ? "Ingredient images could not load. Select Retry ingredients to try again."
+          : ""}
+      </span>
     </div>
   );
 }

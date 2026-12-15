@@ -46,12 +46,17 @@ export default function HeroShowcase() {
   }, [embla, index]);
 
   useEffect(() => {
-    if (phase === "assembled" && pending.current !== null && embla) {
+    if (
+      !expanded &&
+      phase === "assembled" &&
+      pending.current !== null &&
+      embla
+    ) {
       const next = pending.current;
       pending.current = null;
       embla.scrollTo(next, reduced);
     }
-  }, [phase, embla, reduced]);
+  }, [expanded, phase, embla, reduced]);
 
   function go(next: number) {
     if (next === index) {

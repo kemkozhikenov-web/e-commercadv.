@@ -7,15 +7,18 @@ export function FloatingIngredient({
   interactive,
   reduced,
   load,
+  selected,
+  onSelect,
 }: {
   item: Ingredient;
   interactive: boolean;
   reduced: boolean;
   load: boolean;
+  selected: boolean;
+  onSelect: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [selected, setSelected] = useState(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 210, damping: 25 });
@@ -33,7 +36,6 @@ export function FloatingIngredient({
     if (!interactive) {
       setHovered(false);
       setFocused(false);
-      setSelected(false);
     }
   }, [interactive, reduced, x, y]);
 
@@ -44,59 +46,64 @@ export function FloatingIngredient({
       data-ingredient={item.id}
       style={{ width: `${item.width}%`, zIndex: labelled ? 15 : item.depth }}
     >
-      <div
-        className="showcase-float"
-        style={
-          {
-            "--float-y": `-${item.amplitude}px`,
-            "--float-x": `${item.amplitude / 2}px`,
-            "--float-duration": `${item.period}s`,
-            "--float-phase": `-${item.phase}s`,
-          } as CSSProperties
+      <button
+        type="button"
+        className="showcase-ingredient-hit"
+        disabled={!interactive}
+        aria-label={item.name}
+        aria-pressed={selected}
+        onFocus={(event) =>
+          setFocused(event.currentTarget.matches(":focus-visible"))
         }
+        onBlur={() => setFocused(false)}
+        onClick={onSelect}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setHovered(true);
+        }}
+        onPointerLeave={() => {
+          setHovered(false);
+          reset();
+        }}
+        onPointerMove={(event) => {
+          if (reduced || event.pointerType !== "mouse") return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          x.set(
+            (((event.clientX - bounds.left) / bounds.width) * 2 - 1) *
+              item.hover,
+          );
+          y.set(
+            (((event.clientY - bounds.top) / bounds.height) * 2 - 1) *
+              item.hover,
+          );
+        }}
       >
-        <div className="showcase-parallax" data-depth={item.depth}>
-          <button
-            type="button"
-            className="showcase-ingredient-hit"
-            disabled={!interactive}
-            aria-label={item.name}
-            aria-pressed={selected}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onClick={() => setSelected((value) => !value)}
-            onPointerEnter={(event) => {
-              if (event.pointerType === "mouse") setHovered(true);
-            }}
-            onPointerLeave={() => {
-              setHovered(false);
-              reset();
-            }}
-            onPointerMove={(event) => {
-              if (reduced || event.pointerType !== "mouse") return;
-              const bounds = event.currentTarget.getBoundingClientRect();
-              x.set(
-                (((event.clientX - bounds.left) / bounds.width) * 2 - 1) *
-                  item.hover,
-              );
-              y.set(
-                (((event.clientY - bounds.top) / bounds.height) * 2 - 1) *
-                  item.hover,
-              );
-            }}
-          >
+        <span
+          className="showcase-float"
+          style={
+            {
+              "--float-y": `-${item.amplitude}px`,
+              "--float-x": `${item.amplitude / 2}px`,
+              "--float-duration": `${item.period}s`,
+              "--float-phase": `-${item.phase}s`,
+            } as CSSProperties
+          }
+        >
+          <span className="showcase-parallax" data-depth={item.depth}>
             <m.span
               className="showcase-magnet"
               style={{ x: springX, y: springY }}
-              whileHover={reduced ? undefined : { scale: 1.07, rotate: 2 }}
+              animate={{
+                scale: hovered && !reduced ? 1.07 : 1,
+                rotate: hovered && !reduced ? 2 : 0,
+              }}
               transition={{ duration: 0.25 }}
             >
               {load && <img src={item.image} alt="" draggable={false} />}
             </m.span>
-            {labelled && <span className="showcase-label">{item.name}</span>}
-          </button>
-        </div>
-      </div>
+          </span>
+        </span>
+        {labelled && <span className="showcase-label">{item.name}</span>}
+      </button>
     </div>
   );
 }

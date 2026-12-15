@@ -104,6 +104,7 @@
   pointer-events: none;
 }
 .showcase-float {
+  display: block;
   animation: showcase-float var(--float-duration) var(--float-phase) ease-in-out
     infinite;
   animation-play-state: paused;
@@ -131,8 +132,10 @@
 .showcase-ingredient-hit:disabled {
   pointer-events: none;
 }
+.showcase-parallax,
 .showcase-magnet {
   display: block;
+  pointer-events: none;
 }
 .showcase-magnet img {
   width: 100%;
