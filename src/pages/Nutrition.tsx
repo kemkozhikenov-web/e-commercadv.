@@ -67,11 +67,11 @@ export default function NutritionPage() {
       input.height < 120 ||
       input.height > 230 ||
       !Number.isInteger(input.age) ||
-      input.age < 19 ||
+      input.age < 17 ||
       input.age > 100
     ) {
       setError(
-        "Enter a weight of 30–250 kg, height of 120–230 cm and a whole-number age of 19–100.",
+        "Enter a weight of 30–250 kg, height of 120–230 cm and a whole-number age of 17–100.",
       );
       return;
     }
@@ -123,8 +123,8 @@ export default function NutritionPage() {
             <h2>Start with you.</h2>
           </div>
           <p>
-            Adult estimates for ages 19–100. Your entries stay in this page and
-            clear when you leave.
+            Estimates for ages 17–100. Your entries stay in this page and clear
+            when you leave.
           </p>
           <div className="form-grid">
             {(
@@ -140,7 +140,7 @@ export default function NutritionPage() {
                   required
                   type="number"
                   step={key === "age" ? 1 : "any"}
-                  min={key === "weight" ? 30 : key === "height" ? 120 : 19}
+                  min={key === "weight" ? 30 : key === "height" ? 120 : 17}
                   max={key === "weight" ? 250 : key === "height" ? 230 : 100}
                   value={Number.isNaN(input[key]) ? "" : input[key]}
                   onChange={(e) =>
@@ -202,10 +202,11 @@ export default function NutritionPage() {
             Calculate my estimates <ArrowRight size={17} />
           </button>
           <p className="nutrition-caution">
-            General education for healthy adults. Pregnancy, breastfeeding,
-            medical conditions and individual needs require professional
-            guidance. BMI is a screening measure and does not measure body
-            composition.
+            General education. For ages 17–18, growth can change energy needs;
+            use these estimates with a qualified nutrition professional.
+            Pregnancy, breastfeeding, medical conditions and individual needs
+            require professional guidance. BMI is a screening measure and does
+            not measure body composition.
           </p>
         </form>
         <section className="nutrition-results" aria-label="Daily estimates">
@@ -430,8 +431,8 @@ export default function NutritionPage() {
               <div>
                 <h2>Your mineral reference</h2>
                 <p>
-                  Adult reference intakes vary with age and sex. Sodium is an
-                  upper limit.
+                  Reference intakes vary with age and sex. Sodium is an upper
+                  limit.
                 </p>
               </div>
             </div>
@@ -479,7 +480,8 @@ export default function NutritionPage() {
           × height (cm) − 5 × age + 5 for male or −161 for female. TDEE = BMR ×
           activity factor (1.2, 1.55 or 1.725). Energy = TDEE × goal factor (1
           for maintenance, 1.10 for gain, 0.85 for loss). Goal factors are
-          illustrative assumptions.
+          illustrative assumptions. The energy equation was developed for
+          adults; results for ages 17–18 are approximate educational estimates.
         </p>
         <p>
           Protein = rounded weight × 0.9, 1.3 or 1.7 g/kg for sedentary,
@@ -491,14 +493,14 @@ export default function NutritionPage() {
         <p>
           Logged energy = 4 × protein + 4 × carbohydrate + 9 × fat. Percentage =
           logged ÷ daily estimate × 100. Remaining = estimate − logged. Negative
-          balances are shown as “over”. Minerals use adult reference values
-          rather than a body-weight multiplier. These estimates do not establish
-          a deficiency or a supplement dose.
+          balances are shown as “over”. Minerals use age-specific reference
+          values rather than a body-weight multiplier. These estimates do not
+          establish a deficiency or a supplement dose.
         </p>
         <p>
-          Mineral references use US NIH/National Academies adult RDA or AI
-          values. They are general reference values for this English-language
-          prototype, not China-specific personalised recommendations.
+          Mineral references use US NIH/National Academies RDA or AI values.
+          They are general reference values for this English-language prototype,
+          not China-specific personalised recommendations.
         </p>
         <div className="nutrition-sources">
           <a

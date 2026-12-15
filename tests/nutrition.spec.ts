@@ -96,3 +96,42 @@ test("meal suggestions follow remaining intake and can be added to the bag", asy
   await expect(suggestions.locator("article")).toHaveCount(0);
   await expect(suggestions).toContainText("No full meal");
 });
+
+test("ages 17–100 are accepted with adolescent mineral references", async ({
+  page,
+}) => {
+  await page.goto("/nutrition");
+  const age = page.getByLabel("Age (years)");
+  await expect(age).toHaveAttribute("min", "17");
+  await expect(age).toHaveAttribute("max", "100");
+  const mineral = (name: string) =>
+    page
+      .locator(".mineral-reference > div")
+      .filter({ hasText: name })
+      .locator("strong .count-up-value");
+  for (const [years, sex, calcium, iron, magnesium, potassium, zinc] of [
+    [17, "male", "1,300", "11", "410", "3,000", "11"],
+    [18, "female", "1,300", "15", "360", "2,300", "9"],
+    [19, "female", "1,000", "18", "310", "2,600", "8"],
+    [100, "male", "1,200", "8", "420", "3,400", "11"],
+  ] as const) {
+    await age.fill(String(years));
+    await page.getByLabel("Sex used for the formula").selectOption(sex);
+    await page.getByRole("button", { name: "Calculate my estimates" }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    for (const [name, expected] of [
+      ["Calcium", calcium],
+      ["Iron", iron],
+      ["Magnesium", magnesium],
+      ["Potassium", potassium],
+      ["Zinc", zinc],
+    ]) {
+      await expect(mineral(name)).toHaveText(expected);
+    }
+  }
+  for (const invalid of ["16", "101", "17.5"]) {
+    await age.fill(invalid);
+    await page.getByRole("button", { name: "Calculate my estimates" }).click();
+    await expect(page.getByRole("alert")).toContainText("17–100");
+  }
+});

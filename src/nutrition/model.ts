@@ -106,12 +106,41 @@ export function calculateNeeds(input: Inputs) {
     goalFactor,
     proteinFactor,
     minerals: {
-      calcium: age > 70 || (sex === "female" && age > 50) ? 1200 : 1000,
-      iron: sex === "female" && age <= 50 ? 18 : 8,
+      calcium:
+        age < 19
+          ? 1300
+          : age > 70 || (sex === "female" && age > 50)
+            ? 1200
+            : 1000,
+      iron:
+        age < 19
+          ? sex === "male"
+            ? 11
+            : 15
+          : sex === "female" && age <= 50
+            ? 18
+            : 8,
       magnesium:
-        sex === "male" ? (age >= 31 ? 420 : 400) : age >= 31 ? 320 : 310,
-      potassium: sex === "male" ? 3400 : 2600,
-      zinc: sex === "male" ? 11 : 8,
+        age < 19
+          ? sex === "male"
+            ? 410
+            : 360
+          : sex === "male"
+            ? age >= 31
+              ? 420
+              : 400
+            : age >= 31
+              ? 320
+              : 310,
+      potassium:
+        age < 19
+          ? sex === "male"
+            ? 3000
+            : 2300
+          : sex === "male"
+            ? 3400
+            : 2600,
+      zinc: sex === "male" ? 11 : age < 19 ? 9 : 8,
       sodium: 2300,
     },
   };
