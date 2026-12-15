@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { categories, products, brandImages, type Category } from "../data";
 import { ProductCard, ShopLink } from "../components/UI";
+import HeroShowcase from "../components/hero/HeroShowcase";
 const categoryImages = [0, 4, 9, 12, 14];
 export default function Home() {
   const [category, setCategory] = useState<Category | "All">("All");
@@ -35,36 +36,7 @@ export default function Home() {
   }
   return (
     <>
-      <section className="hero">
-        <img
-          className="hero-photo"
-          src={brandImages.hero}
-          alt="Fresh salmon bowl with avocado, grains and colourful vegetables"
-          fetchPriority="high"
-        />
-        <div className="hero-content">
-          <p className="eyebrow">Healthy meals for student life</p>
-          <h1>
-            Fresh food,
-            <br />
-            delivered to <br />
-            your campus.
-          </h1>
-          <p className="hero-description">
-            Nutritious bowls, smoothies and everyday essentials for busy
-            students in Shanghai.
-          </p>
-          <a href="#shop" className="button">
-            Shop menu <ArrowRight size={18} />
-          </a>
-          <span className="hero-note">
-            A little fresher. A little easier. Every day.
-          </span>
-        </div>
-        <div className="hero-caption">
-          Made for your kind of day <span>Shanghai, China</span>
-        </div>
-      </section>
+      <HeroShowcase />
       <section className="section wrap explore">
         <div className="section-heading">
           <div>
