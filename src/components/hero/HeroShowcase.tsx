@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import {
   AnimatePresence,
@@ -10,14 +10,20 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { heroProducts } from "../../data/heroProducts";
+import { HeroAtmosphere } from "./HeroAtmosphere";
 import { ExplodedFood } from "./ExplodedFood";
 import type { FoodState } from "./useFoodAnimation";
 import "./HeroShowcase.css";
 
 export default function HeroShowcase() {
   const reduced = Boolean(useReducedMotion());
+  const hero = useRef<HTMLElement>(null);
+  const swipe = useRef<[number, number] | null>(null);
+  const [visible, setVisible] = useState(false);
   const [viewport, embla] = useEmblaCarousel({
+    axis: "y",
     loop: true,
+    watchDrag: false,
     duration: reduced ? 0 : 31,
     watchFocus: false,
   });
@@ -27,6 +33,15 @@ export default function HeroShowcase() {
   const pending = useRef<number | null>(null);
   const product = heroProducts[index];
   const reportPhase = useCallback((value: FoodState) => setPhase(value), []);
+
+  useEffect(() => {
+    if (!hero.current) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
+    );
+    observer.observe(hero.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!embla) return;
@@ -80,52 +95,69 @@ export default function HeroShowcase() {
     <LazyMotion features={domAnimation}>
       <section
         className="food-showcase"
+        ref={hero}
+        data-theme={product.theme}
+        data-in-view={visible}
         aria-label="Featured food showcase"
-        style={{ backgroundColor: product.tint }}
+
         onKeyDown={(event) => {
           if (event.key === "Escape" && expanded) {
             setExpanded(false);
           }
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          if (
+            ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+              event.key,
+            )
+          ) {
             event.preventDefault();
-            step(event.key === "ArrowLeft" ? -1 : 1);
+            step(event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1);
           }
         }}
       >
+        <HeroAtmosphere hero={hero} enabled={visible && !reduced} />
         <div className="showcase-shell">
           <div className="showcase-content">
-            <p className="eyebrow">Made for student life in Shanghai</p>
-            <h1>
-              {"Fresh food.|Better student life.".split("|").map((line, i) => (
-                <span className="showcase-heading-line" key={line}>
-                  {line.split(" ").map((word, n) => (
-                    <m.span
-                      key={word}
-                      initial={reduced ? false : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.43, delay: i * 0.1 + n * 0.06 }}
-                    >
-                      {word}{" "}
-                    </m.span>
-                  ))}
-                </span>
-              ))}
-            </h1>
-            <m.p
-              className="showcase-description"
-              initial={reduced ? false : { opacity: 0, y: 7 }}
+            <m.h1
+              initial={reduced ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: reduced ? 0 : 0.18 }}
+              transition={{ duration: reduced ? 0 : 0.45 }}
             >
-              Nutritious meals, fresh ingredients and everyday essentials
-              delivered to your campus.
-            </m.p>
+              Simply
+              <br />
+              good food.
+            </m.h1>
+            <p className="showcase-description">
+              Freshly made. Naturally balanced.
+            </p>
             <a href="#shop" className="button">
-              Explore menu <ArrowRight size={18} />
+              Explore Menu <ArrowRight size={18} />
             </a>
           </div>
           <div className="showcase-display">
-            <div className="showcase-viewport" ref={viewport}>
+            <div
+              className="showcase-viewport"
+              ref={viewport}
+              onTouchStart={(event) => {
+                const point = event.touches[0];
+                swipe.current =
+                  event.touches.length === 1
+                    ? [point.clientX, point.clientY]
+                    : null;
+              }}
+              onTouchCancel={() => {
+                swipe.current = null;
+              }}
+              onTouchEnd={(event) => {
+                const start = swipe.current;
+                swipe.current = null;
+                if (!start) return;
+                const point = event.changedTouches[0];
+                const x = point.clientX - start[0];
+                const y = point.clientY - start[1];
+                if (Math.abs(x) > 45 && Math.abs(x) > 1.4 * Math.abs(y))
+                  step(x < 0 ? 1 : -1);
+              }}
+            >
               <div className="showcase-track">
                 {heroProducts.map((slide, position) => (
                   <div
@@ -146,69 +178,80 @@ export default function HeroShowcase() {
                 ))}
               </div>
             </div>
-            <div className="showcase-caption">
-              <div className="showcase-product-copy">
-                <AnimatePresence
-                  initial={false}
-                  mode={reduced ? "sync" : "wait"}
-                >
-                  <m.div
-                    key={product.id}
-                    initial={{ opacity: reduced ? 1 : 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: reduced ? 1 : 0 }}
-                    transition={{ duration: reduced ? 0 : 0.2 }}
-                  >
-                    <p className="showcase-category">{product.category}</p>
-                    <h2>
-                      {product.link ? (
-                        <Link to={product.link}>
-                          {product.name} <ArrowUpRight size={15} />
-                        </Link>
-                      ) : (
-                        product.name
-                      )}
-                    </h2>
-                    <p className="showcase-product-description">
-                      {product.description}
-                    </p>
-                  </m.div>
-                </AnimatePresence>
-                <span className="showcase-sr" role="status">
-                  {product.name}, slide {index + 1} of {heroProducts.length}
-                </span>
-              </div>
+          </div>
+          <div className="showcase-caption">
+            <div
+              className="showcase-progress"
+              role="group"
+              aria-label="Choose a dish"
+            >
+              <span aria-hidden="true">
+                {String(index + 1).padStart(2, "0")} /{" "}
+                {String(heroProducts.length).padStart(2, "0")}
+              </span>
               <div
-                className="showcase-navigation"
-                role="group"
-                aria-label="Featured dishes"
+                className="showcase-progress-track"
+                style={
+                  {
+                    "--progress": `${((index + 1) / heroProducts.length) * 100}%`,
+                  } as React.CSSProperties
+                }
               >
-                <button
-                  type="button"
-                  aria-label="Previous dish"
-                  onClick={() => step(-1)}
-                >
-                  <ArrowLeft size={17} />
-                </button>
-                {heroProducts.map((slide, i) => (
+                {heroProducts.map((slide, position) => (
                   <button
                     type="button"
-                    className="showcase-dot"
                     key={slide.id}
                     aria-label={`Show ${slide.name}`}
-                    aria-current={i === index ? "true" : undefined}
-                    onClick={() => go(i)}
+                    aria-current={position === index ? "true" : undefined}
+                    onClick={() => go(position)}
                   />
                 ))}
-                <button
-                  type="button"
-                  aria-label="Next dish"
-                  onClick={() => step(1)}
-                >
-                  <ArrowRight size={17} />
-                </button>
               </div>
             </div>
+            <div className="showcase-product-copy">
+              <AnimatePresence initial={false} mode={reduced ? "sync" : "wait"}>
+                <m.div
+                  key={product.id}
+                  initial={{ opacity: reduced ? 1 : 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduced ? 0 : 0.16 }}
+                >
+                  <h2>
+                    {product.link ? (
+                      <Link to={product.link}>
+                        {product.name} <ArrowUpRight size={14} />
+                      </Link>
+                    ) : (
+                      product.name
+                    )}
+                  </h2>
+                </m.div>
+              </AnimatePresence>
+              <span className="showcase-sr" role="status">
+                {product.name}, slide {index + 1} of {heroProducts.length}
+              </span>
+            </div>
+          </div>
+          <div
+            className="showcase-navigation"
+            role="group"
+            aria-label="Featured dishes"
+          >
+            <button
+              type="button"
+              aria-label="Previous dish"
+              onClick={() => step(-1)}
+            >
+              <ArrowUp size={17} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next dish"
+              onClick={() => step(1)}
+            >
+              <ArrowDown size={17} />
+            </button>
           </div>
         </div>
       </section>

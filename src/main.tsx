@@ -5,11 +5,13 @@ import { CartProvider } from "./cart";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Product from "./pages/Product";
-import Cart from "./pages/Cart";
 import Contact from "./pages/Contact";
-import NutritionPage from "./pages/Nutrition";
+
 import "./fonts.css";
 import "./styles.css";
+import "./pages/Nutrition.css";
+const Cart = React.lazy(() => import("./pages/Cart"));
+const NutritionPage = React.lazy(() => import("./pages/Nutrition"));
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
@@ -18,9 +20,35 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="product/:slug" element={<Product />} />
-            <Route path="cart" element={<Cart />} />
+            <Route
+              path="cart"
+              element={
+                <React.Suspense
+                  fallback={
+                    <div className="wrap empty-state" role="status">
+                      Loading your bag…
+                    </div>
+                  }
+                >
+                  <Cart />
+                </React.Suspense>
+              }
+            />
             <Route path="contact" element={<Contact />} />
-            <Route path="nutrition" element={<NutritionPage />} />
+            <Route
+              path="nutrition"
+              element={
+                <React.Suspense
+                  fallback={
+                    <div className="wrap nutrition-page" role="status">
+                      Loading calculator…
+                    </div>
+                  }
+                >
+                  <NutritionPage />
+                </React.Suspense>
+              }
+            />
             <Route
               path="*"
               element={

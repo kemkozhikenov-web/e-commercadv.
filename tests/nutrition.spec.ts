@@ -16,16 +16,24 @@ test("calculator applies the supplied formulas and logs full portions", async ({
   ).toContainText("32 g");
   await expect(page.locator(".nutrition-log-total")).toContainText("555 kcal");
   await page.getByLabel("Your goal").selectOption("muscleGain");
-  await expect(page.locator(".energy-result")).toHaveCount(0);
+  const energy = page.locator(".energy-result .count-up-value");
+  await expect(energy).toHaveText("2,618");
+  await expect(results.getByRole("status")).toContainText("Recalculate");
   await page.getByRole("button", { name: "Calculate my estimates" }).click();
   await expect(results).toContainText("133");
+  await expect(energy).toHaveText("2,879");
   for (let i = 0; i < 4; i++)
     await page.getByRole("button", { name: "Log one portion" }).click();
   await expect(
     table.getByRole("row").filter({ hasText: "Protein" }),
   ).toContainText("27 g over");
   await page.getByRole("button", { name: "Clear food log" }).click();
-  await expect(page.locator(".nutrition-log-total")).toContainText("0 kcal");
+  await expect(
+    page.locator(".nutrition-log-total .count-up-value").first(),
+  ).toHaveText("0");
+  await page.getByLabel("Your goal").selectOption("maintain");
+  await page.getByRole("button", { name: "Calculate my estimates" }).click();
+  await expect(energy).toHaveText("2,618");
   await page.getByLabel("Weight (kg)").fill("");
   await page.getByRole("button", { name: "Calculate my estimates" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
@@ -50,8 +58,9 @@ test("nutrition and minerals render for products and on mobile", async ({
     page
       .locator(".mineral-reference > div")
       .filter({ hasText: "Iron" })
-      .getByText("8 mg/day", { exact: true }),
-  ).toBeVisible();
+      .locator(".count-up-value")
+      .first(),
+  ).toHaveText("8");
   await page.goto("/product/salmon-bowl");
   await expect(page.locator(".nutrition-metrics")).toContainText("555");
   await expect(page.locator(".mineral-list")).toContainText("680 mg");

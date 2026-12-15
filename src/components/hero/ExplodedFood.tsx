@@ -133,15 +133,26 @@ export function ExplodedFood({
           onClick={activate}
           data-product={product.id}
         >
-          <img
-            className="showcase-assembled"
-            src={product.image}
-            alt={product.name}
-            fetchPriority={product.id === "salmon-bowl" ? "high" : "auto"}
-            draggable={false}
-          />
-          <span className="showcase-base" aria-hidden="true">
-            {loaded && <img src={product.base} alt="" draggable={false} />}
+          <span className="showcase-vessel-motion">
+            <img
+              className="showcase-assembled"
+              src={product.detailImage}
+              srcSet={`${product.image} ${product.id === "salmon-bowl" ? 350 : 280}w, ${product.detailImage} ${product.imageSize[0]}w`}
+              sizes={
+                product.id === "salmon-bowl"
+                  ? "(max-width: 760px) 74vw, 46vw"
+                  : "(max-width: 760px) 41vw, 25vw"
+              }
+              width={product.imageSize[0]}
+              height={product.imageSize[1]}
+              alt={product.name}
+              fetchPriority={product.id === "salmon-bowl" ? "high" : "auto"}
+              loading={active ? "eager" : "lazy"}
+              draggable={false}
+            />
+            <span className="showcase-base" aria-hidden="true">
+              {loaded && <img src={product.base} alt="" draggable={false} />}
+            </span>
           </span>
         </button>
         {product.ingredients.map((item) => (
@@ -171,14 +182,20 @@ export function ExplodedFood({
         onClick={activate}
         aria-expanded={expanded && loaded}
       >
-        {expanded && loaded ? <Minus size={15} /> : <MousePointer2 size={15} />}
+        <span className="showcase-hint-icon">
+          {expanded && loaded ? (
+            <Minus size={17} />
+          ) : (
+            <MousePointer2 size={17} />
+          )}
+        </span>
         {expanded && assets === "loading"
           ? "Preparing ingredients…"
           : expanded && assets === "error"
             ? "Retry ingredients"
             : expanded
               ? "Assemble dish"
-              : "Discover what's inside"}
+              : "Explore ingredients"}
       </button>
       <span className="showcase-sr" role="status">
         {expanded && assets === "error"

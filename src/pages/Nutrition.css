@@ -57,7 +57,7 @@
   letter-spacing: -0.06em;
   color: var(--deep);
 }
-.energy-result span {
+.energy-result > span {
   font-size: 12px;
 }
 .nutrition-metrics {
@@ -91,7 +91,7 @@
   border-block: 1px solid #56634933;
   padding-block: 18px;
 }
-.nutrition-baseline span {
+.nutrition-baseline > span {
   font-size: 10px;
 }
 .nutrition-baseline strong {
@@ -308,4 +308,55 @@
   .nutrition-log-item p {
     font-size: 9px;
   }
+}
+
+.nutrition-recalculate {
+  min-height: 1.5lh;
+  font-size: 11px;
+  margin-top: -8px;
+}
+.count-up {
+  display: inline-grid;
+  grid-template-columns: max-content;
+  justify-items: end;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.count-up::after {
+  content: attr(data-final);
+  visibility: hidden;
+}
+.energy-result .count-up {
+  min-inline-size: 4.7ch;
+  justify-items: start;
+}
+.count-up-value,
+.count-up::after {
+  grid-area: 1 / 1;
+}
+.nutrition-metrics .count-up,
+.mineral-reference .count-up {
+  display: inline-grid;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+}
+.nutrition-metrics .count-up-value,
+.mineral-reference .count-up-value {
+  display: inline;
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.count-up .count-up-reader,
+.nutrition-metrics .count-up-reader,
+.mineral-reference .count-up-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
 }

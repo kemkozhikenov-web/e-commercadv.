@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Minus, Plus, Sprout } from "lucide-react";
+import { CountUp } from "../components/CountUp";
 import { products } from "../data";
 import { calculateNeeds, minerals, type Inputs } from "../nutrition/model";
-import "./Nutrition.css";
 
 const initial: Inputs = {
   weight: 70,
@@ -13,13 +13,13 @@ const initial: Inputs = {
   activity: "moderate",
   goal: "maintain",
 };
-const round = (n: number) => Math.round(n * 10) / 10;
 
 export default function NutritionPage() {
   const [input, setInput] = useState(initial);
   const [result, setResult] = useState<ReturnType<
     typeof calculateNeeds
   > | null>(null);
+  const [needsCalculation, setNeedsCalculation] = useState(false);
   const [error, setError] = useState("");
   const [food, setFood] = useState(products[0].id);
   const [log, setLog] = useState<Record<string, number>>({});
@@ -53,7 +53,7 @@ export default function NutritionPage() {
   );
   function update(patch: Partial<Inputs>) {
     setInput((current) => ({ ...current, ...patch }));
-    setResult(null);
+    if (result) setNeedsCalculation(true);
     setError("");
   }
   function calculate(event: FormEvent) {
@@ -82,6 +82,7 @@ export default function NutritionPage() {
       return;
     }
     setResult(next);
+    setNeedsCalculation(false);
   }
   function change(id: string, delta: number) {
     setLog((current) => ({
@@ -206,43 +207,46 @@ export default function NutritionPage() {
             composition.
           </p>
         </form>
-        <section
-          className="nutrition-results"
-          aria-label="Daily estimates"
-          aria-live="polite"
-        >
+        <section className="nutrition-results" aria-label="Daily estimates">
           {result ? (
             <>
               <p className="eyebrow">Your daily estimates</p>
+              <p className="nutrition-recalculate" role="status">
+                {needsCalculation
+                  ? "Showing your previous estimates. Recalculate to update them."
+                  : ""}
+              </p>
               <div className="energy-result">
-                <strong>{Math.round(result.calories).toLocaleString()}</strong>
+                <strong>
+                  <CountUp value={result.calories} format="grouped" from={0} />
+                </strong>
                 <span>kcal / day</span>
               </div>
               <div className="nutrition-metrics">
                 <div>
                   <strong>
-                    {result.protein}
+                    <CountUp value={result.protein} from={0} />
                     <small> g</small>
                   </strong>
                   <span>Protein</span>
                 </div>
                 <div>
                   <strong>
-                    {Math.round(result.carbs)}
+                    <CountUp value={result.carbs} from={0} />
                     <small> g</small>
                   </strong>
                   <span>Carbs</span>
                 </div>
                 <div>
                   <strong>
-                    {Math.round(result.fat)}
+                    <CountUp value={result.fat} from={0} />
                     <small> g</small>
                   </strong>
                   <span>Fat</span>
                 </div>
                 <div>
                   <strong>
-                    {Math.round(result.fiber)}
+                    <CountUp value={result.fiber} from={0} />
                     <small> g</small>
                   </strong>
                   <span>Fiber</span>
@@ -250,13 +254,22 @@ export default function NutritionPage() {
               </div>
               <div className="nutrition-baseline">
                 <span>
-                  BMR <strong>{Math.round(result.bmr)} kcal</strong>
+                  BMR{" "}
+                  <strong>
+                    <CountUp value={result.bmr} /> kcal
+                  </strong>
                 </span>
                 <span>
-                  TDEE <strong>{Math.round(result.tdee)} kcal</strong>
+                  TDEE{" "}
+                  <strong>
+                    <CountUp value={result.tdee} /> kcal
+                  </strong>
                 </span>
                 <span>
-                  BMI <strong>{round(result.bmi)}</strong>
+                  BMI{" "}
+                  <strong>
+                    <CountUp value={result.bmi} format="decimal" />
+                  </strong>
                 </span>
               </div>
               <p>
@@ -355,8 +368,11 @@ export default function NutritionPage() {
           </button>
         )}
         <p className="nutrition-log-total">
-          Logged energy <strong>{Math.round(totals.calories)} kcal</strong> ·{" "}
-          {round(totals.protein)} g protein
+          Logged energy{" "}
+          <strong>
+            <CountUp value={totals.calories} /> kcal
+          </strong>{" "}
+          · <CountUp value={totals.protein} format="decimal" /> g protein
         </p>
         {result && (
           <>
@@ -377,20 +393,24 @@ export default function NutritionPage() {
                     <tr key={label}>
                       <th scope="row">{label}</th>
                       <td>
-                        {round(target)} {unit}
+                        <CountUp value={target} format="decimal" /> {unit}
                       </td>
                       <td>
-                        {round(consumed)} {unit}
+                        <CountUp value={consumed} format="decimal" /> {unit}
                       </td>
                       <td>
                         <progress
                           max={100}
                           value={Math.min(100, (consumed / target) * 100)}
                         />
-                        {Math.round((consumed / target) * 100)}%
+                        <CountUp value={(consumed / target) * 100} />%
                       </td>
                       <td>
-                        {round(Math.abs(target - consumed))} {unit}
+                        <CountUp
+                          value={Math.abs(target - consumed)}
+                          format="decimal"
+                        />{" "}
+                        {unit}
                         {consumed > target ? " over" : " remaining"}
                       </td>
                     </tr>
@@ -415,18 +435,24 @@ export default function NutritionPage() {
                     {id === "sodium" ? " · limit" : ""}
                   </span>
                   <strong>
-                    {result.minerals[id].toLocaleString()}{" "}
+                    <CountUp value={result.minerals[id]} format="grouped" />{" "}
                     <small>{unit}/day</small>
                   </strong>
                   <p>
-                    {round(totals.minerals[id])} {unit} logged ·{" "}
-                    {Math.round(
-                      (totals.minerals[id] / result.minerals[id]) * 100,
-                    )}
+                    <CountUp value={totals.minerals[id]} format="decimal" />{" "}
+                    {unit} logged ·{" "}
+                    <CountUp
+                      value={(totals.minerals[id] / result.minerals[id]) * 100}
+                    />
                     %
                   </p>
                   <p>
-                    {round(Math.abs(result.minerals[id] - totals.minerals[id]))}{" "}
+                    <CountUp
+                      value={Math.abs(
+                        result.minerals[id] - totals.minerals[id],
+                      )}
+                      format="decimal"
+                    />{" "}
                     {unit}{" "}
                     {totals.minerals[id] > result.minerals[id]
                       ? "over"

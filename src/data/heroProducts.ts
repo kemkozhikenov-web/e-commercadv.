@@ -22,8 +22,10 @@ export type HeroProduct = {
   name: string;
   category: string;
   description: string;
-  tint: string;
+  theme: "olive" | "rose";
   image: string;
+  detailImage: string;
+  imageSize: [number, number];
   base: string;
   link?: string;
   width: number;
@@ -66,21 +68,23 @@ export const heroProducts: HeroProduct[] = [
     category: "Bowls",
     description:
       "Silky salmon, creamy avocado and crisp vegetables with a glossy poke dressing.",
-    tint: "#f1e8da",
-    image: "/images/hero/salmon-bowl/assembled.webp",
+    theme: "olive",
+    image: "/images/hero/salmon-bowl/assembled-small.webp",
+    detailImage: "/images/hero/salmon-bowl/assembled-detail.webp",
+    imageSize: [868, 661],
     base: "/images/hero/salmon-bowl/base.webp",
     link: "/product/salmon-bowl",
-    width: 86,
+    width: 79,
     ingredients: layers("salmon-bowl", [
-      ["avocado", "Avocado", 22, 35, 27, -12],
-      ["salmon", "Salmon", 49, 43, 37, -8],
-      ["rice", "Sushi rice", 48, 61, 27, 2],
-      ["edamame", "Edamame", 78, 53, 20, 8],
-      ["mango", "Mango", 79, 31, 23, 6],
-      ["carrots", "Carrots", 63, 22, 26, -12],
-      ["cucumber-radish", "Cucumber & radish", 38, 18, 32, -10],
-      ["sauce", "Poke dressing", 27, 52, 18, -16],
-      ["sesame", "Sesame", 55, 31, 14, -12],
+      ["avocado", "Avocado", 29, 29, 23, -12],
+      ["salmon", "Salmon", 53, 40, 30, -9],
+      ["rice", "Sushi rice", 53, 56, 20, 2],
+      ["edamame", "Edamame", 76, 53, 15, 8],
+      ["mango", "Mango", 77, 35, 19, 6],
+      ["carrots", "Carrots", 64, 22, 20, -12],
+      ["cucumber-radish", "Cucumber & radish", 40, 15, 25, -10],
+      ["sauce", "Poke dressing", 29, 50, 18, -16],
+      ["sesame", "Sesame", 51, 24, 13, -12],
     ]),
   },
   {
@@ -89,17 +93,19 @@ export const heroProducts: HeroProduct[] = [
     category: "Drinks",
     description:
       "A featured concept with strawberry compote, chilled milk and earthy matcha over ice.",
-    tint: "#e8ecdf",
-    image: "/images/hero/strawberry-matcha/assembled.webp",
+    theme: "rose",
+    image: "/images/hero/strawberry-matcha/assembled-small.webp",
+    detailImage: "/images/hero/strawberry-matcha/assembled-detail.webp",
+    imageSize: [504, 693],
     base: "/images/hero/strawberry-matcha/base.webp",
-    width: 47,
+    width: 43,
     ingredients: layers("strawberry-matcha", [
-      ["strawberries", "Fresh strawberries", 37, 52, 26, -11],
-      ["strawberry-splash", "Strawberry compote", 53, 63, 38, 0],
-      ["matcha", "Matcha powder", 60, 17, 34, 2],
-      ["ice", "Ice", 67, 40, 24, 7],
-      ["milk-splash", "Milk", 47, 36, 43, -9],
-      ["leaves", "Tea leaves", 24, 25, 23, -5],
+      ["strawberries", "Fresh strawberries", 29, 43, 23, -11],
+      ["strawberry-splash", "Strawberry compote", 55, 61, 31, 0],
+      ["matcha", "Matcha powder", 59, 17, 29, 2],
+      ["ice", "Ice", 73, 33, 21, 7],
+      ["milk-splash", "Milk", 53, 42, 36, -9],
+      ["leaves", "Tea leaves", 28, 23, 18, -5],
       ["droplets", "Suspended droplets", 78, 55, 14, 12],
     ]),
   },

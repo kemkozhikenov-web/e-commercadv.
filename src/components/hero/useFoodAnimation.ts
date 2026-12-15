@@ -29,7 +29,15 @@ export function useFoodAnimation(
           select(".showcase-vessel"),
           {
             top: product.id === "salmon-bowl" ? "76%" : "79%",
-            scale: product.id === "salmon-bowl" ? 0.56 : 0.43,
+            duration: 0.92,
+            ease: "power3.inOut",
+          },
+          0,
+        )
+        .to(
+          select(".showcase-vessel-motion"),
+          {
+            scale: product.id === "salmon-bowl" ? 0.6 : 0.48,
             duration: 0.92,
             ease: "power3.inOut",
           },
@@ -46,7 +54,7 @@ export function useFoodAnimation(
         select(".showcase-shadow"),
         {
           top: "95%",
-          scaleX: 0.75,
+          width: "40%",
           duration: 0.92,
           ease: "power3.inOut",
         },
@@ -58,16 +66,23 @@ export function useFoodAnimation(
           {
             left: `${item.origin[0]}%`,
             top: `${item.origin[1]}%`,
-            scale: item.initialScale,
-            rotation: item.initialRotation,
             opacity: 0,
           },
           {
             left: `${item.destination[0]}%`,
             top: `${item.destination[1]}%`,
+            opacity: 1,
+            duration: 0.8,
+            ease: "power3.inOut",
+          },
+          0.08 + item.delay,
+        );
+        animation.fromTo(
+          select(`[data-ingredient="${item.id}"] .showcase-ingredient-hit`),
+          { scale: item.initialScale, rotation: item.initialRotation },
+          {
             scale: item.expandedScale,
             rotation: item.rotation,
-            opacity: 1,
             duration: 0.8,
             ease: "power3.inOut",
           },

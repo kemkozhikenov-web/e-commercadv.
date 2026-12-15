@@ -34,6 +34,21 @@ test("hero expands independent layers, reverses, and closes before changing dish
   await hint.click();
   await expect(stage).toHaveAttribute("data-state", "expanded");
   await expect(active.locator(".showcase-base")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".food-showcase")).toHaveAttribute(
+    "data-theme",
+    "rose",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  const centerOffset = await active
+    .locator(".showcase-vessel-motion")
+    .evaluate((node) => {
+      const vessel = node.getBoundingClientRect();
+      const stage = node.closest(".showcase-stage")!.getBoundingClientRect();
+      return Math.abs(
+        vessel.left + vessel.width / 2 - (stage.left + stage.width / 2),
+      );
+    });
+  expect(centerOffset).toBeLessThan(3);
 });
 
 test("touch swipe, ingredient selection, and reduced motion work together", async ({
