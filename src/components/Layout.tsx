@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, Outlet } from "react-router-dom";
 import { ShoppingBag, Menu, X, Check, ArrowUpRight } from "lucide-react";
+import { SiteCursor } from "./SiteCursor";
 import { useCart } from "../cart";
 export default function Layout() {
+  const site = useRef<HTMLDivElement>(null);
   const { count, toast } = useCart();
   const [open, setOpen] = useState(false);
   const location = useLocation();
@@ -21,7 +23,8 @@ export default function Layout() {
     return () => clearTimeout(timer);
   }, [location]);
   return (
-    <>
+    <div className="site-shell" ref={site}>
+      <SiteCursor scope={site} />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -120,6 +123,6 @@ export default function Layout() {
           </>
         )}
       </div>
-    </>
+    </div>
   );
 }

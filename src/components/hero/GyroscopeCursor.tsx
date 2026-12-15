@@ -2,15 +2,15 @@ import { useEffect, useRef, type RefObject } from "react";
 import { Navigation2 } from "lucide-react";
 
 export function GyroscopeCursor({
-  hero,
+  scope,
 }: {
-  hero: RefObject<HTMLElement | null>;
+  scope: RefObject<HTMLElement | null>;
 }) {
   const cursor = useRef<HTMLDivElement>(null);
   const ripple = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const section = hero.current;
+    const section = scope.current;
     const element = cursor.current;
     if (!section || !element) return;
     let frame = 0;
@@ -73,10 +73,9 @@ export function GyroscopeCursor({
         hide();
         return;
       }
-      const bounds = section!.getBoundingClientRect();
       const point = {
-        x: event.clientX - bounds.left,
-        y: event.clientY - bounds.top,
+        x: event.clientX,
+        y: event.clientY,
       };
       if (previous) {
         const dx = point.x - previous.x;
@@ -142,7 +141,7 @@ export function GyroscopeCursor({
       window.removeEventListener("blur", hide);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [hero]);
+  }, [scope]);
 
   return (
     <div

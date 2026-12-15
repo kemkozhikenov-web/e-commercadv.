@@ -174,18 +174,46 @@ export default function Home() {
             <br />
             Better student life.
           </h2>
-          <p>
-            Between lectures, deadlines and finding your feet in a new city,
-            eating well should feel easy.
+          <p className="story-lead">
+            Big lectures. Late deadlines. A whole new city. Your next meal
+            should be the easy part — fresh, satisfying and made to fit around
+            student life.
           </p>
-          <p>
-            That’s the idea behind UniFest. Seasonal ingredients from local
-            farms, balanced meals at fair prices, and delivery that fits around
-            campus life.
-          </p>
+          <div className="story-detail">
+            <h3>Grown closer. Chosen with care.</h3>
+            <p>
+              Our local-first sourcing plan starts with seasonal vegetables and
+              leafy greens from farms in and around Shanghai. Choosing what’s in
+              season brings variety to your bowl and puts the ingredients
+              themselves first. Fish, dairy and other essentials would come from
+              suitable specialist suppliers.
+            </p>
+          </div>
+          <div className="story-detail">
+            <h3>Freshness comes first.</h3>
+            <p>
+              The standard we’re building toward is simple — check produce when
+              it arrives, keep perishable ingredients chilled and prepare
+              smaller batches close to delivery. Crisp vegetables, bright
+              flavours and thoughtful handling, from the kitchen to your
+              permitted campus collection point.
+            </p>
+          </div>
+          <div className="story-detail">
+            <h3>Good fuel. For full-on days.</h3>
+            <p>
+              Protein, grains, vegetables and fruit bring different nutrients to
+              the table. Together, they can help you meet your everyday energy
+              and nutrition needs, whether you’re heading to class or taking a
+              study break. Student-friendly prices, clear English ingredient
+              lists and estimated nutrition make it easier to build eating well
+              into your routine.
+            </p>
+          </div>
           <ShopLink>Find your everyday favourite</ShopLink>
           <span className="story-footnote">
-            Local sourcing is part of our proposed business model.
+            UniFest is a university prototype. Farm partnerships and freshness
+            procedures describe our proposed service.
           </span>
         </div>
       </section>

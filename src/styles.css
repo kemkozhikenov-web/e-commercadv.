@@ -1660,3 +1660,15 @@ p { text-wrap:pretty; }
 .field input,.field select,.field textarea { transition:border-color .18s,background-color .18s; }
 .field input:focus,.field select:focus,.field textarea:focus { background-color:#fffaf3; }
 @media(max-width:480px) { .nav.open { gap:25px; } }
+
+.story-copy { padding-block: 48px; }
+.story-copy .story-lead { font-size: 14px; line-height: 1.85; margin-bottom: 24px; }
+.story-detail { margin-block: 22px; }
+.story-detail h3 { font-size: 19px; font-weight: 500; color: var(--deep); margin-bottom: 9px; }
+.story-detail p { font-size: 13px; line-height: 1.85; }
+.story-copy .story-footnote { font-size: 10px; line-height: 1.7; margin-top: 19px; }
+@media(max-width:760px) {
+  .story-copy { padding-block: 34px; }
+  .story-copy .story-lead { font-size: 14px; }
+  .story-detail p { font-size: 13px; }
+}
