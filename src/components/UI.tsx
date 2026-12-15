@@ -60,6 +60,9 @@ export function ProductCard({
           <Link to={`/product/${product.slug}`} className="product-name">
             {product.name}
           </Link>
+          <span className="product-nutrition">
+            ≈ {product.nutrition.calories} kcal · {product.nutrition.weight} g
+          </span>
           <span className="price">{money(product.price)}</span>
         </div>
         <button

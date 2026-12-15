@@ -17,7 +17,7 @@ export default function Layout() {
         });
       else window.scrollTo(0, 0);
     }, 60);
-    document.title = `${location.pathname === "/cart" ? "Your bag" : location.pathname === "/contact" ? "Contact" : "Fresh food for student life"} — UniFest.`;
+    document.title = `${location.pathname === "/cart" ? "Your bag" : location.pathname === "/nutrition" ? "Nutrition" : location.pathname === "/contact" ? "Contact" : "Fresh food for student life"} — UniFest.`;
     return () => clearTimeout(timer);
   }, [location]);
   return (
@@ -43,6 +43,7 @@ export default function Layout() {
             >
               Shop
             </Link>
+            <NavLink to="/nutrition">Nutrition</NavLink>
             <NavLink to="/contact">Contact</NavLink>
           </nav>
           <div className="header-actions">
@@ -86,6 +87,7 @@ export default function Layout() {
             <span className="footer-label">Explore</span>
             <Link to="/">Home</Link>
             <Link to="/#shop">Shop our menu</Link>
+            <Link to="/nutrition">Nutrition calculator</Link>
             <Link to="/contact">
               Contact <ArrowUpRight size={13} />
             </Link>

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Truck, ArrowLeft } from "lucide-react";
 import { products, money } from "../data";
 import { useCart } from "../cart";
+import { minerals } from "../nutrition/model";
 import { ProductCard, Quantity } from "../components/UI";
 export default function Product() {
   const { slug } = useParams();
@@ -80,24 +81,47 @@ export default function Product() {
             risks with the supplier.
           </p>
         </details>
-        <details>
+        <details open>
           <summary>Nutrition & portion</summary>
           <p>Portion size · {product.portion}</p>
-          {product.nutrition ? (
-            <>
-              <p>Estimated demonstration values per portion.</p>
-              <p>
-                {product.nutrition.calories} kcal · {product.nutrition.protein}{" "}
-                g protein · {product.nutrition.carbs} g carbohydrate ·{" "}
-                {product.nutrition.fat} g fat
-              </p>
-            </>
-          ) : (
-            <p>
-              Verified nutritional information is not yet available. We don’t
-              publish estimates as verified values.
-            </p>
-          )}
+          <p>
+            Approximate recipe values per whole portion ·{" "}
+            {product.nutrition.weight} g. Actual preparation varies.
+          </p>
+          <div className="nutrition-metrics">
+            {[
+              ["Energy", product.nutrition.calories, "kcal"],
+              ["Protein", product.nutrition.protein, "g"],
+              ["Carbohydrates", product.nutrition.carbs, "g"],
+              ["Fat", product.nutrition.fat, "g"],
+              ["Fiber", product.nutrition.fiber, "g"],
+            ].map(([label, value, unit]) => (
+              <div key={label}>
+                <strong>
+                  {value} <small>{unit}</small>
+                </strong>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+          <h3>Estimated minerals</h3>
+          <dl className="mineral-list">
+            {minerals.map(([id, label, unit]) => (
+              <div key={id}>
+                <dt>{label}</dt>
+                <dd>
+                  {product.nutrition.minerals[id]} {unit}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            Illustrative estimates, not verified nutrition labels. Values apply
+            to the full portion or pack, including the whole vegetable box.
+          </p>
+          <Link className="text-link" to="/nutrition">
+            Calculate your daily needs →
+          </Link>
         </details>
         <details>
           <summary>Delivery & storage</summary>

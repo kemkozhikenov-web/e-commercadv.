@@ -1,3 +1,4 @@
+import { catalogueNutrition, type Nutrition } from "./nutrition/model";
 export const categories = [
   "Bowls",
   "Breakfast",
@@ -19,7 +20,7 @@ export interface Product {
   ingredients: string[];
   allergens: string;
   portion: string;
-  nutrition?: { calories: number; protein: number; carbs: number; fat: number };
+  nutrition: Nutrition;
   available: boolean;
   featured: boolean;
 }
@@ -167,6 +168,7 @@ export const products: Product[] = entries.map(
       ingredients,
       allergens,
       portion,
+      nutrition: catalogueNutrition[i],
       image: `/images/${slug}.webp`,
       images: i === 0 ? ["/images/hero.webp"] : undefined,
       shortDescription: ingredients.slice(0, 4).join(", ") + ".",

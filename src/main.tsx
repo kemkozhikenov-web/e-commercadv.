@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import Product from "./pages/Product";
 import Cart from "./pages/Cart";
 import Contact from "./pages/Contact";
+import NutritionPage from "./pages/Nutrition";
 import "./fonts.css";
 import "./styles.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -19,6 +20,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
             <Route path="product/:slug" element={<Product />} />
             <Route path="cart" element={<Cart />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="nutrition" element={<NutritionPage />} />
             <Route
               path="*"
               element={

@@ -1650,3 +1650,13 @@ footer {
     height: 44px;
   }
 }
+
+/* Editorial typography and consistent interface rhythm. */
+h1,h2,h3 { text-wrap:balance; }
+p { text-wrap:pretty; }
+.nav { gap:clamp(18px,2.8vw,40px); }
+.product-name { font-family:var(--heading); font-weight:600; }
+.section-heading h2 { letter-spacing:-.05em; }
+.field input,.field select,.field textarea { transition:border-color .18s,background-color .18s; }
+.field input:focus,.field select:focus,.field textarea:focus { background-color:#fffaf3; }
+@media(max-width:480px) { .nav.open { gap:25px; } }
