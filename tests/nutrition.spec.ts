@@ -68,3 +68,31 @@ test("nutrition and minerals render for products and on mobile", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });
+
+test("meal suggestions follow remaining intake and can be added to the bag", async ({
+  page,
+}) => {
+  await page.goto("/nutrition");
+  await page.getByRole("button", { name: "Calculate my estimates" }).click();
+  const suggestions = page.getByRole("region", { name: "Meal suggestions" });
+  await expect(suggestions.locator("article")).toHaveCount(2);
+  await expect(suggestions.locator("article").first()).toContainText(
+    "meal + drink",
+  );
+  await suggestions
+    .getByRole("button", { name: /Add option to bag/ })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("link", { name: "Shopping bag, 2 items" }),
+  ).toBeVisible();
+  await page.getByLabel("Weight (kg)").fill("80");
+  await expect(suggestions.getByRole("status")).toContainText("Recalculate");
+  await expect(suggestions.locator("article")).toHaveCount(0);
+  await page.getByRole("button", { name: "Calculate my estimates" }).click();
+  await expect(suggestions.locator("article")).toHaveCount(2);
+  for (let i = 0; i < 8; i++)
+    await page.getByRole("button", { name: "Log one portion" }).click();
+  await expect(suggestions.locator("article")).toHaveCount(0);
+  await expect(suggestions).toContainText("No full meal");
+});

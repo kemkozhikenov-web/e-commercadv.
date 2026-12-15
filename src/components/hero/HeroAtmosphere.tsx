@@ -1,65 +1,75 @@
-import { useEffect, useRef, type RefObject } from "react";
-import gsap from "gsap";
+import { lazy, Suspense, useEffect, useState, type RefObject } from "react";
+
+const BlobCursor = lazy(() => import("../reactbits/BlobCursor"));
 
 export function HeroAtmosphere({
   hero,
   enabled,
+  theme,
 }: {
   hero: RefObject<HTMLElement | null>;
   enabled: boolean;
+  theme: "olive" | "rose";
 }) {
-  const cursor = useRef<HTMLDivElement>(null);
-
+  const [finePointer, setFinePointer] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [pointerInside, setPointerInside] = useState(false);
   useEffect(() => {
-    const section = hero.current;
-    const blob = cursor.current;
-    if (!section || !blob || !enabled) return;
-    const pointer = matchMedia(
+    const media = matchMedia(
       "(hover: hover) and (pointer: fine) and (min-width: 761px)",
     );
-    const x = gsap.quickTo(blob, "x", { duration: 0.26, ease: "power3.out" });
-    const y = gsap.quickTo(blob, "y", { duration: 0.26, ease: "power3.out" });
-    function hide() {
-      blob!.dataset.visible = "false";
-    }
-    function move(event: PointerEvent) {
-      if (!pointer.matches || event.pointerType !== "mouse") return hide();
-      const bounds = section!.getBoundingClientRect();
-      const left = event.clientX - bounds.left;
-      const top = event.clientY - bounds.top;
-      if (blob!.dataset.visible === "true") {
-        x(left);
-        y(top);
-      } else {
-        gsap.set(blob, { x: left, y: top });
-        blob!.dataset.visible = "true";
-      }
-      blob!.dataset.overControl = String(
-        event.target instanceof Element && !!event.target.closest("button, a"),
-      );
-    }
-    section.addEventListener("pointermove", move, { passive: true });
-    section.addEventListener("pointerleave", hide);
-    window.addEventListener("blur", hide);
-    pointer.addEventListener("change", hide);
+    const update = () => setFinePointer(media.matches);
+    const visibility = () => setPageVisible(!document.hidden);
+    update();
+    visibility();
+    media.addEventListener("change", update);
+    document.addEventListener("visibilitychange", visibility);
     return () => {
-      section.removeEventListener("pointermove", move);
-      section.removeEventListener("pointerleave", hide);
-      window.removeEventListener("blur", hide);
-      pointer.removeEventListener("change", hide);
-      x.tween.kill();
-      y.tween.kill();
-      hide();
+      media.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", visibility);
     };
-  }, [enabled, hero]);
+  }, []);
+  useEffect(() => {
+    const section = hero.current;
+    if (!section) return;
+    const enter = () => setPointerInside(true);
+    const leave = () => setPointerInside(false);
+    section.addEventListener("pointerenter", enter);
+    section.addEventListener("pointerleave", leave);
+    return () => {
+      section.removeEventListener("pointerenter", enter);
+      section.removeEventListener("pointerleave", leave);
+    };
+  }, [hero]);
 
   return (
-    <div className="showcase-atmosphere" aria-hidden="true">
-      <div className="showcase-beam" />
-      <div className="showcase-dappled" />
-      <div ref={cursor} className="showcase-cursor" data-visible="false">
-        <span />
+    <>
+      <div className="showcase-atmosphere" aria-hidden="true">
+        <div className="showcase-beam" />
+        <div className="showcase-dappled" />
       </div>
-    </div>
+      {enabled && finePointer && pageVisible && pointerInside && (
+        <div className="hero-blob-overlay" aria-hidden="true">
+          <Suspense fallback={null}>
+            <BlobCursor
+              material="ink"
+              color={theme === "rose" ? "#B96973" : "#626D57"}
+              size={38}
+              trail={6}
+              morph={0}
+              morphSpeed={0.2}
+              lag={0.4}
+              goo={0.8}
+              stretch={0.3}
+              wobble={0.25}
+              splash={false}
+              shadow={false}
+              hideCursor={false}
+              style={{ opacity: 0.48 }}
+            />
+          </Suspense>
+        </div>
+      )}
+    </>
   );
 }

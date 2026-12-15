@@ -75,13 +75,13 @@
     linear-gradient(119deg, transparent 23%, #fff9 38%, transparent 55%),
     linear-gradient(147deg, transparent 40%, #fff7 57%, transparent 78%),
     radial-gradient(ellipse at 73% 42%, transparent, var(--hero-tone));
-  opacity: 0.62;
+  opacity: 0.77;
 }
 .showcase-dappled {
   inset: -12% -6%;
   background: url("/images/hero/sunlight.webp") 50% 48% / cover no-repeat;
   mix-blend-mode: multiply;
-  opacity: 0.54;
+  opacity: 0.73;
   animation: showcase-sunlight 19s ease-in-out infinite alternate;
   animation-play-state: paused;
 }
@@ -95,40 +95,6 @@
   to {
     transform: translate3d(1.8%, 1%, 0) rotate(1.4deg);
   }
-}
-.showcase-cursor {
-  position: absolute;
-  inset: 0 auto auto 0;
-  display: none;
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
-  .showcase-cursor {
-    display: block;
-  }
-}
-.showcase-cursor span {
-  display: block;
-  width: 31px;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 58% 43% 49% 55%;
-  background: var(--hero-accent);
-  transform: scale(0.65);
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    transform 0.25s,
-    border-radius 0.3s,
-    background-color 0.55s;
-}
-.showcase-cursor[data-visible="true"] span {
-  opacity: 0.18;
-  transform: scale(1);
-}
-.showcase-cursor[data-visible="true"][data-over-control="true"] span {
-  opacity: 0.24;
-  transform: scale(0.64);
-  border-radius: 50%;
 }
 .showcase-shell {
   position: relative;
@@ -490,7 +456,7 @@
   }
   .showcase-dappled {
     background-position: 57% top;
-    opacity: 0.36;
+    opacity: 0.49;
     animation: none;
   }
 }
@@ -526,4 +492,11 @@
   #root:has(.food-showcase) .header .nav.open {
     background: var(--hero-paper);
   }
+}
+
+.hero-blob-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
 }

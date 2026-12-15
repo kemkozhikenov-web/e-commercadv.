@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Minus, Plus, Sprout } from "lucide-react";
+import { MealRecommendations } from "../components/MealRecommendations";
 import { CountUp } from "../components/CountUp";
 import { products } from "../data";
 import { calculateNeeds, minerals, type Inputs } from "../nutrition/model";
@@ -296,6 +297,13 @@ export default function NutritionPage() {
           )}
         </section>
       </div>
+      {result && (
+        <MealRecommendations
+          targets={result}
+          consumed={totals}
+          stale={needsCalculation}
+        />
+      )}
       <section className="nutrition-log">
         <div className="section-heading">
           <div>
